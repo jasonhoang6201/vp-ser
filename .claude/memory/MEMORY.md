@@ -11,7 +11,7 @@
 - [Colab và Mac sleep](project-colab-sleep.md) — gập nắp/sleep là VM Colab bị thu hồi; giữ máy thức, tải kết quả từng phần
 - [Colab chạy bền](project-colab-durable.md) — upload lớn làm chết VM; data + trạng thái ở HF private, script IEMOCAP resume được
 - [Báo ETA](feedback-eta.md) — chạy job nào cũng báo kèm thời gian dự kiến xong (giờ local UTC+7)
-- [Research knowledge base](reference-research-kb.md) — .claude/research/papers.md; overview.html và slides.html ở root
+- [Research knowledge base](reference-research-kb.md) — .claude/research/papers.md; deck pptx + report LaTeX trong paper-review/
 - [Không chạy model ở laptop](feedback-no-local-models.md) — TTS, Whisper, model nào cũng chạy trên Colab; local chỉ render, ffmpeg
 - [Clip lộ trình](project-mfcc-clips.md) — clip có giọng VieNeu cho mọi trang demo 05 MFCC đến 24, mỗi section một clip, làm theo trang; đủ 99 clip (2026-11-03), trạng thái ở video-pipeline/README.md
 - [Phạm vi session clip](feedback-session-scope-video.md) — session làm clip chỉ lo video + dạy học; không đụng training/research model, chỉ dùng Colab `tts`

@@ -1,7 +1,6 @@
 # Emotion-Aware Speech Recognition: kho tài liệu tham khảo
 
 Cập nhật: 2026-10-24. Là ghi chú research cho bài cuối kì môn Voice Processing (thạc sĩ).
-Trang overview dạng HTML: `overview.html`, bản slide: `slides.html` (cả hai ở root project).
 
 Quy ước: [đã kiểm tra] = đã đọc abstract/trang chính thức trong lúc research.
 [cần kiểm tra] = thông tin từ nguồn thứ cấp hoặc chưa đọc full paper, nên mở paper trước khi trích dẫn.

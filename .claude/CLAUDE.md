@@ -16,10 +16,12 @@ một dòng vào `MEMORY.md`.
 Khi người dùng muốn đi sâu một phần, đọc `papers.md` trước, rồi bổ sung research mới
 vào đúng file đó (hoặc tạo file con trong `.claude/research/`) để giữ làm reference.
 
-## Output (HTML)
+## Output
 
-File HTML để xem/trình bày đặt ở thư mục project (ngoài `.claude/`). `.claude/` chỉ chứa
-memory và research.
+Bản mới nhất để trình bày và nộp:
 
-- `overview.html`: trang tổng quan có diagram SVG (light, minimal).
-- `slides.html`: bản trình chiếu dạng slide của overview (phím ← →, F toàn màn hình, Cmd+P ra PDF).
+- `paper-review/slides/eaasr-slides.pptx`: deck thuyết trình (dựng bằng `build_deck.py`, flow ở `flow.md`).
+- `paper-review/report/main.tex`: report LaTeX.
+
+File HTML để xem (trang học `paper-review/demo/`, scene clip `video-pipeline/scenes/`) đặt ở
+thư mục project, ngoài `.claude/`. `.claude/` chỉ chứa memory và research.

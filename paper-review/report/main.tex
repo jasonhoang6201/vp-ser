@@ -68,18 +68,160 @@ branches and a classifier predicts the emotion. Our contributions are:
 
 \section{Background}
 
-\textbf{Joint models.} Cai et al.\ \cite{cai2021mtl} add a CTC head for ASR next to the emotion classifier on
-wav2vec 2.0. The Emotion Neural Transducer \cite{shen2024ent} extends an RNN-T with an emotion joint network.
-VIB-Emo \cite{chen2025vibemo} finetunes an LLM to predict emotion, speech descriptors and the transcript together.
-Gao et al.\ \cite{gao2023twostage} report that multi-task training suffers from gradient conflict. They learn ASR in
-a first stage and emotion in a second.
+Work on emotion-aware ASR follows four directions: making ASR robust to emotional speech, one joint model for ASR
+and SER, ASR followed by SER, and audio large language models (LLMs). This section describes one or two
+representative papers for each direction: how data flows through the architecture, why each module is there, what
+the authors report, and the limitations we see. In all figures, faded parts are used only in training.
 
-\textbf{SER from ASR transcripts.} Li et al.\ \cite{li2024asrtranscripts} benchmark eleven ASR systems and several
-fusion methods on IEMOCAP and two other corpora. Transcripts with about 10\% WER give results close to ground-truth
-text. MF-AED-AEC \cite{he2024mfaedaec} adds ASR error detection and correction as auxiliary losses to an audio-text
-model.
+\subsection{ASR on emotional speech}
 
-\textbf{Speech encoders and context.} In the EmoBox benchmark \cite{ma2024emobox}, the Whisper large-v3 encoder
+\textbf{Li et al.\ 2023} \cite{li2023wordlevel} is an analysis paper and does not propose a model
+(Fig.~\ref{fig:li2023}). Four off-the-shelf ASR models, Kaldi, wav2vec 2.0, Conformer and Whisper medium,
+transcribe three emotional corpora without finetuning. Running several generations of ASR shows whether newer models
+still struggle with emotional speech. The WER is then broken down by part of speech, utterance length and emotion
+label to find where the errors concentrate. Finally, a text-only SER model (BERT and two BiLSTM layers) is trained on
+ground-truth transcripts and tested on transcripts mixed to WER levels from 5\% to 50\%, which shows how much SER
+loses as WER grows.
+
+\textit{Results.} Whisper has the lowest WER and Kaldi the highest. Errors depend on the emotion: happy and neutral
+utterances are transcribed worse than angry ones, partly because short utterances have a higher WER. The UA of
+text-only SER falls as WER grows, most steeply between 15\% and 25\% WER.
+
+\textit{Limitations.} The SER model reads text only, so the study does not show how much ASR errors matter once audio
+is also used. The WER levels are simulated by mixing transcripts, not produced by a real ASR model.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_li2023_pipeline.png}
+\caption{Analysis pipeline of Li et al.\ 2023 \cite{li2023wordlevel}.}
+\label{fig:li2023}
+\end{figure}
+
+\subsection{Joint ASR and SER models}
+
+\textbf{Multi-task learning} \cite{cai2021mtl} trains one wav2vec 2.0 encoder for both tasks
+(Fig.~\ref{fig:cai}). The encoder is finetuned and its frames are shared by two heads. The SER head sums the frames
+into one utterance vector and classifies four emotions. The ASR head predicts a character at each frame and is
+trained with CTC against the ground-truth transcript. This auxiliary task forces the shared encoder to keep the
+linguistic content of the speech. A weight on the CTC loss sets how much ASR counts. At inference the ASR head is
+dropped.
+
+\textit{Results.} Adding the ASR task raises WA on IEMOCAP from 71.66\% (SER only) to 78.15\%. The authors conclude
+that multi-task training beats single-task training. A larger CTC weight lowers WER further but also lowers WA.
+
+\textit{Limitations.} The two tasks share one encoder and trade off against each other. The CTC loss needs human
+transcripts. Only WA is reported, on ten folds split by speaker.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_cai2021_mtl.png}
+\caption{Multi-task learning of ASR and SER \cite{cai2021mtl}.}
+\label{fig:cai}
+\end{figure}
+
+\textbf{Emotion Neural Transducer (ENT)} \cite{shen2024ent} builds SER into a transducer ASR model
+(Fig.~\ref{fig:ent}). A frozen wav2vec 2.0 feeds an LSTM encoder, which describes the audio frame by frame. A
+predictor LSTM reads the tokens emitted so far, which describes what has been written. Mean-pooling both sides gives
+an utterance-level emotion prediction. Adding the two sides at every pair of frame and token gives a joint
+representation. A joint network reads it to emit the transcript, as in a standard transducer. A second, emotion joint
+network reads the same representation and produces an emotion lattice, one emotion score per frame and token. Since
+IEMOCAP has only utterance labels, lattice max pooling trains the lattice on its most confident cell. The lattice lets
+the model place emotion at specific points of the utterance.
+
+\textit{Results.} ENT reaches 73.88\% UA with 26.47\% WER, and a higher WA than the joint baselines it compares
+with. Removing the lattice loss lowers UA to 71.76\%, so the authors credit the fine-grained emotion lattice. A
+variant (FENT) lowers WER but also lowers UA.
+
+\textit{Limitations.} Better ASR again costs SER. The ASR model is built on a frozen wav2vec 2.0 base, so WER stays
+high. The baselines in the WER comparison report WA only.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_ent2024.png}
+\caption{Emotion Neural Transducer \cite{shen2024ent}.}
+\label{fig:ent}
+\end{figure}
+
+Other joint systems include VIB-Emo \cite{chen2025vibemo}, which finetunes an LLM to predict emotion, speech
+descriptors and the transcript together. Gao et al.\ \cite{gao2023twostage} report that multi-task training
+suffers from gradient conflict and learn ASR in a first stage and emotion in a second.
+
+\subsection{ASR followed by SER}
+
+\textbf{Fusing ASR outputs} \cite{li2022fusing} asks what SER should take from the ASR model
+(Fig.~\ref{fig:lbl}). The audio goes into three branches: MFCC features, a middle-layer hidden state of wav2vec 2.0,
+and the ASR text read by BERT. The middle layer was the best layer in the authors' analysis. Each branch passes
+through BiLSTM layers and self-attention to vectors of the same size. A first co-attention fuses the two acoustic
+sources and a second one adds the text, so the fusion is hierarchical. The ASR model is trained jointly, with a
+weighted sum of the ASR and SER losses.
+
+\textit{Results.} MFCC alone gives 51.4\% WA and MFCC concatenated with ASR text gives 59.4\%. The hierarchical
+fusion of hidden states and text reaches 63.4\%, close to the 63.5\% obtained with ground-truth transcripts. The
+authors find that co-attention beats concatenation and that fusing both ASR outputs reduces the harm of ASR errors.
+
+\textit{Limitations.} The acoustic branch uses MFCC only. The word-level CTC decoder gives 32.7\% WER. Only WA is
+reported and the fold split is not stated.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_li_bell_lai2022.png}
+\caption{Hierarchical fusion of ASR outputs \cite{li2022fusing}.}
+\label{fig:lbl}
+\end{figure}
+
+\textbf{MF-AED-AEC} \cite{he2024mfaedaec} fuses audio and text and teaches the text encoder where the transcript is
+wrong (Fig.~\ref{fig:mfaed}). A finetuned HuBERT encodes the audio. A frozen Whisper model transcribes it and BERT
+encodes the transcript. Cross-modal attention in both directions lets each modality take complementary cues from the
+other. A modality-invariant module extracts what speech and text share, which is less affected when one side has
+errors. The representations are concatenated, averaged over time and classified. Two training-only tasks act on the
+transcript tokens: ASR error detection (AED) labels each token as keep, delete or change, and ASR error correction
+(AEC) generates the correct words. Both labels come from aligning the transcript with the ground truth, and both
+tasks push BERT to know which words to trust.
+
+\textit{Results.} With 20.48\% WER, plain audio-text fusion on ASR transcripts gives 75.2\% UA and the full system
+79.3\%, above the same fusion on ground-truth text (75.5\%). Removing the fusion costs the most (77.4\%), followed by
+AED and AEC.
+
+\textit{Limitations.} Training still needs human transcripts to build the error labels. AED and AEC are dropped at
+inference, so the errors remain in the input; the model only learns to tolerate them. This paper is the closest to our
+protocol: five session folds and UA.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_mf_aed_aec.png}
+\caption{MF-AED-AEC \cite{he2024mfaedaec}.}
+\label{fig:mfaed}
+\end{figure}
+
+Li et al.\ \cite{li2024asrtranscripts} later benchmark eleven ASR systems and several fusion methods on IEMOCAP and
+two other corpora. Transcripts with about 10\% WER give results close to ground-truth text.
+
+\subsection{Audio LLMs}
+
+\textbf{SALMONN} \cite{tang2024salmonn} lets an LLM hear and switches tasks through the prompt
+(Fig.~\ref{fig:salmonn}). Two frozen encoders read the audio: the Whisper encoder for speech and BEATs for general
+sounds. Their frames are concatenated, and a window-level Q-Former turns each short window into one audio token that
+the LLM can read. A frozen Vicuna LLM, adapted with LoRA, reads the audio tokens with a text prompt and answers in
+text, for example a transcript or an emotion label. Emotion recognition is one of twelve instruction-tuning tasks.
+A final activation-tuning stage fixes task over-fitting, where the model answers new prompts as if it were asked to
+transcribe.
+
+\textit{Results.} On IEMOCAP Session 5, emotion accuracy rises from 0.63 to 0.69 after activation tuning, below the
+0.81 of a specialist model. WER on LibriSpeech stays at the level of Whisper.
+
+\textit{Limitations.} Emotion is one of many tasks and trails specialist models. The authors note that LoRA may make
+the LLM forget some text knowledge. The evaluation uses one session and plain accuracy.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.7\columnwidth]{figures/fig_salmonn.png}
+\caption{SALMONN \cite{tang2024salmonn}.}
+\label{fig:salmonn}
+\end{figure}
+
+\subsection{Speech encoders and context}
+
+In the EmoBox benchmark \cite{ma2024emobox}, the Whisper large-v3 encoder
 reaches a higher UA on IEMOCAP than WavLM-large under the same probe (73.54 vs 69.47). Systems in the GenSEC
 challenge show that previous dialogue turns improve text-only emotion recognition \cite{zhang2024contextual}.
 
@@ -118,18 +260,21 @@ We train on one GPU, so the audio encoder stays frozen.
 \subsection{Overview}
 
 The system has two separate models. One is the ASR model. The other predicts emotion from three inputs, the ASR
-transcript, the previous dialogue turns and the audio. Fig.~\ref{fig:overview} shows how they connect. The audio goes
+transcript, the previous dialogue turns and the audio. Fig.~\ref{fig:flow} shows how they connect. The audio goes
 into two branches in parallel. The text branch turns it into a transcript and encodes the transcript with its
 dialogue context. The audio branch encodes the signal directly with a frozen encoder. A gated fusion combines the two
 vectors, and a classifier predicts one of four emotions. The transcript is also the first output of the system.
 
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=0.85\textwidth]{figures/fig_overview.png}
-\caption{System overview. The text branch consists of the ASR model, the dialogue history and RoBERTa-large. The
-audio branch is the frozen Whisper encoder. A gated fusion combines the two branches. The auxiliary heads are used
-only in training.}
-\label{fig:overview}
+\includegraphics[width=0.58\textwidth]{figures/fig_flow.png}
+\caption{System architecture and the path of one utterance. The text branch (left) is the ASR model, the dialogue
+history and RoBERTa-large; the transcript is also the first output of the system. The audio branch (right) is the
+frozen Whisper encoder with learned layer weights and a projection. A gated fusion combines the two branches. $T$ is
+the number of encoder frames. Each grid shows the tensor at that step: one coloured column per frame (or layer), a
+striped column for a vector pooled over all columns, and one colour per class for the emotion scores. A lock marks a
+frozen part, a flame a trained part, and faded parts are used only in training.}
+\label{fig:flow}
 \end{figure*}
 
 \subsection{Text branch}
@@ -206,14 +351,6 @@ projection, gate, classifier and auxiliary heads are trained from scratch. The e
 large-v3-turbo is frozen. The finetuned Whisper model and the frozen encoder come from the same checkpoint and play
 different roles. The finetuned copy is the ASR model chosen in Steps 1--2 of Section~\ref{sec:results}, and the
 encoder of the original checkpoint is the audio encoder chosen in Step 3.
-
-\begin{figure*}[!t]
-\centering
-\includegraphics[width=0.58\textwidth]{figures/fig_flow.png}
-\caption{One utterance through the model. $T$ is the number of encoder frames. A lock marks a frozen part and a flame
-a trained part.}
-\label{fig:flow}
-\end{figure*}
 
 \section{Data and Setup}
 

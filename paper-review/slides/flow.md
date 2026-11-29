@@ -14,18 +14,24 @@ Chữ trên slide viết đơn giản: không viết tắt (finetune, without), 
 | 5 | Three sources of emotion | 0:40 | 2:35 |
 | 6 | Datasets and metrics | 0:40 | 3:15 |
 | 7 | Four approaches to emotion-aware ASR | 0:40 | 3:55 |
-| 8 | Task definition | 0:40 | 4:35 |
-| 9 | Existing approaches and their limits | 1:00 | 5:35 |
-| 10 | System overview | 1:20 | 6:55 |
-| 11 | System flow | 1:20 | 8:15 |
-| 12 | Data and evaluation | 0:50 | 9:05 |
-| 13 | Choosing the ASR model | 1:00 | 10:05 |
-| 14 | Choosing the audio encoder | 0:45 | 10:50 |
-| 15 | Ablation study | 1:10 | 12:00 |
-| 16 | UA per test session | 0:30 | 12:30 |
-| 17 | How ASR errors affect emotion | 1:00 | 13:30 |
-| 18 | Recall of each class | 1:00 | 14:30 |
-| 19 | Comparison with published systems | 1:10 | 15:40 |
+| 8 | ASR and Emotional Speech: A Word-Level Investigation | 0:50 | 4:45 |
+| 9 | Speech Emotion Recognition with Multi-Task Learning | 0:50 | 5:35 |
+| 10 | Emotion Neural Transducer for Fine-Grained SER | 0:50 | 6:25 |
+| 11 | MF-AED-AEC: SER by Fusion, ASR Error Detection and Correction | 0:50 | 7:15 |
+| 12 | Fusing ASR Outputs in Joint Training for SER | 0:50 | 8:05 |
+| 13 | SALMONN: Towards Generic Hearing Abilities for LLMs | 0:50 | 8:55 |
+| 14 | Task definition | 0:40 | 9:35 |
+| 15 | Existing approaches and their limits | 1:00 | 10:35 |
+| 16 | System overview | 1:20 | 11:55 |
+| 17 | System flow | 1:20 | 13:15 |
+| 18 | Data and evaluation | 0:50 | 14:05 |
+| 19 | Choosing the ASR model | 1:00 | 15:05 |
+| 20 | Choosing the audio encoder | 0:45 | 15:50 |
+| 21 | Ablation study | 1:10 | 17:00 |
+| 22 | UA per test session | 0:30 | 17:30 |
+| 23 | How ASR errors affect emotion | 1:00 | 18:30 |
+| 24 | Recall of each class | 1:00 | 19:30 |
+| 25 | Comparison with published systems | 1:10 | 20:40 |
 
 ---
 
@@ -107,18 +113,105 @@ Chữ trên slide viết đơn giản: không viết tắt (finetune, without), 
 ### Slide 7. Four approaches to emotion-aware ASR
 **Trên slide**
 - 01 Robust ASR on emotional speech: chip Li et al. Interspeech 2023
-- 02 Joint ASR + SER model: chip Cai et al. Interspeech 2021
+- 02 Joint ASR + SER model: chip Cai et al. Interspeech 2021, chip Shen et al. (ENT) ICASSP 2024
 - 03 ASR then SER (this work): chip He et al. (MF-AED-AEC) ICASSP 2024, chip Li, Bell, Lai ICASSP 2022
 - 04 Audio LLMs: chip Tang et al. (SALMONN) ICLR 2024
 
 **Lời nói**
-"Riêng emotion-aware ASR có bốn hướng. Một là làm ASR chịu được giọng có cảm xúc, ví dụ Li và cộng sự ở Interspeech 2023. Hai là một model làm cả ASR và SER, ví dụ Cai và cộng sự ở Interspeech 2021 gắn thêm head CTC cho ASR cạnh bộ phân loại cảm xúc. Ba là chạy ASR trước rồi đoán cảm xúc, hướng của em, ví dụ MF-AED-AEC ở ICASSP 2024 và Li, Bell, Lai ở ICASSP 2022 dùng output của ASR để nhận diện cảm xúc. Bốn là dùng audio LLM như SALMONN, sinh cả transcript lẫn nhãn cảm xúc."
+"Riêng emotion-aware ASR có bốn hướng. Một là làm ASR chịu được giọng có cảm xúc, ví dụ Li và cộng sự ở Interspeech 2023. Hai là một model làm cả ASR và SER, ví dụ Cai và cộng sự ở Interspeech 2021 gắn thêm head CTC cho ASR cạnh bộ phân loại cảm xúc, và ENT của Shen và cộng sự ở ICASSP 2024 thêm nhánh cảm xúc vào một transducer. Ba là chạy ASR trước rồi đoán cảm xúc, hướng của em, ví dụ MF-AED-AEC ở ICASSP 2024 và Li, Bell, Lai ở ICASSP 2022 dùng output của ASR để nhận diện cảm xúc. Bốn là dùng audio LLM như SALMONN, sinh cả transcript lẫn nhãn cảm xúc."
 
-**Nguồn**: `.claude/research/papers.md` mục 1 và 2; Li et al. Interspeech 2023 (arXiv 2305.16065); Cai, Yuan, Zheng, Huang, Church, Interspeech 2021 (https://unpaywall.org/10.21437%2FInterspeech.2021-1852); He et al. ICASSP 2024 (MF-AED-AEC); Li, Bell, Lai, ICASSP 2022 (arXiv 2110.15684); SALMONN, ICLR 2024 (https://proceedings.iclr.cc/paper_files/paper/2024/hash/476ab8f369e489c04187ba84f68cfa68-Abstract-Conference.html).
+**Nguồn**: `.claude/research/papers.md` mục 1 và 2; Li et al. Interspeech 2023 (arXiv 2305.16065); Cai, Yuan, Zheng, Huang, Church, Interspeech 2021 (https://unpaywall.org/10.21437%2FInterspeech.2021-1852); Shen et al. ICASSP 2024 (ENT, arXiv 2403.19224); He et al. ICASSP 2024 (MF-AED-AEC); Li, Bell, Lai, ICASSP 2022 (arXiv 2110.15684); SALMONN, ICLR 2024 (https://proceedings.iclr.cc/paper_files/paper/2024/hash/476ab8f369e489c04187ba84f68cfa68-Abstract-Conference.html).
 
 ---
 
-### Slide 8. Task definition
+### Slide 8. ASR and Emotional Speech: A Word-Level Investigation
+**Trên slide**
+- Title là tên paper (rút gọn giống chip ở slide 7), in nghiêng; dòng teal dưới title: Li et al. | Interspeech 2023
+- Không có hình: paper chỉ chạy nhiều ASR rồi đánh giá, nên slide chỉ để bảng kết quả
+- Bảng "WER of each ASR model (%)" (Table 1): Kaldi 36.8 / 40.9 / 58.5; wav2vec 2.0 32.7 / 35.4 / 57.8; Conformer 27.1 / 30.1 / 52.1; Whisper medium 12.3 / 17.3 / 34.8 (IEMOCAP / MOSI / MELD)
+- Bảng "ASR WER on IEMOCAP, by emotion label (%)" (Table 5): WER tính riêng trên các câu của từng nhãn cảm xúc: Angry 22.8, Happy 38.9, Neutral 36.3, Sad 29.5
+- Limitations (của cách đo paper dùng): SER model reads text only, audio is not used; WER levels are simulated by mixing transcripts, not real ASR outputs
+- Ý UA giảm mạnh nhất khi WER từ 15% lên 25% chỉ nói, không đặt trên slide
+
+**Lời nói**
+"Paper đầu tiên thuộc hướng 1. Đây là paper phân tích: nhóm tác giả chạy bốn ASR có sẵn là Kaldi, wav2vec 2.0, Conformer và Whisper medium trên IEMOCAP, MOSI và MELD, rồi chia WER theo loại từ, theo valence và arousal của từ, theo độ dài câu và theo cảm xúc. Trên IEMOCAP, Whisper có WER thấp nhất, 12.3%, Kaldi cao nhất, 36.8%. Chia theo cảm xúc thì happy có WER cao nhất, 38.9%, rồi neutral 36.3%, còn angry thấp nhất, 22.8%; nghĩa là neutral không phải lớp dễ nhận nhất. Chênh lệch này còn lẫn với độ dài câu: angry có ít câu ngắn nhất, 44.8% câu tối đa 10 từ, trong khi neutral là 60.5%, mà câu càng ngắn thì WER càng cao. Paper không ghi bảng này của ASR nào, nhưng bài ICASSP 2022 cùng nhóm ghi đúng các số này cho wav2vec 2.0. Phần hai: họ train một model SER chỉ dùng text, BERT cộng hai lớp BiLSTM, trên transcript đúng của bốn session, rồi test trên transcript của session còn lại được trộn để có WER từ 5% đến 50%. UA giảm khi WER tăng, giảm mạnh nhất từ 15% đến 25%. Hạn chế của cách đo: model SER chỉ đọc text, không dùng audio, nên chưa biết khi có thêm audio thì lỗi ASR ảnh hưởng tới đâu; và các mức WER từ 5% đến 50% là tạo ra bằng cách trộn transcript đúng với các giả thuyết n-best của Conformer, không phải output thật của một ASR. Ngoài ra, paper chỉ phân tích, không đề xuất cách giảm lỗi, thí nghiệm SER chỉ làm trên IEMOCAP và số UA chỉ có trong hình. So với hệ của em: cách chia fold và metric giống, nhưng transcript là trộn nhân tạo, không phải output của một ASR như transcript 9.56% WER của em."
+
+**Nguồn**: arXiv 2305.16065v2 (đã đọc HTML 2026-11-29). Table 1 (Section 4.1): WER theo corpus. Table 5 (Section 4.4): WER theo cảm xúc, paper không ghi ASR; Li, Bell, Lai ICASSP 2022 Table 1 ghi các số này là của wav2vec2-base-960h. Section 3: checkpoint (Kaldi LibriSpeech m13, wav2vec2-base-960h, ESPnet Conformer, Whisper medium). Section 4.6 và Figure 1: SER train trên ground truth 4 session, test session còn lại, WER 5% đến 50%, "steep drop between 15% and 25%", chỉ IEMOCAP "for brevity", báo unweighted accuracy; WER thấp lấy từ ground truth, WER cao thay bằng giả thuyết 30-best của Conformer. Venue Interspeech 2023 theo `.claude/research/papers.md`.
+
+---
+
+### Slide 9. Speech Emotion Recognition with Multi-Task Learning
+**Trên slide**
+- Trái: hình `fig_cai2021_mtl` (wav2vec 2.0 base, ASR head + CTC loss mờ vì chỉ dùng lúc train, SER head)
+- Title là tên paper, in nghiêng; dòng teal dưới title: Cai et al. | Interspeech 2021
+- Bảng theo trọng số CTC loss α: weighted accuracy và WER (0: 71.66 / 0.9981; 0.001: 73.97 / 0.2233; 0.01: 76.34 / 0.2007; 0.1: 78.15 / 0.1929; 1: 77.35 / 0.1877)
+- Heading: IEMOCAP, 10-fold, mỗi fold bỏ ra một người nói
+- Limitations: Shared encoder: lower WER can cost WA; Needs human transcripts for the CTC loss; Reports WA only, on 10 folds split by speaker
+
+**Lời nói**
+"Paper thứ hai thuộc hướng 2, một model cho cả hai task. Cai và cộng sự finetune wav2vec 2.0 base, gắn hai head lên cùng output: head ASR là một lớp FC ra 32 ký tự, train bằng CTC loss với transcript đúng; head SER cộng các frame lại rồi qua một lớp FC ra 4 cảm xúc, train bằng cross-entropy. Loss tổng là L bằng L_CE cộng alpha nhân L_CTC. Lúc test, nhánh ASR không dùng cho cảm xúc, nên model chỉ nhìn audio. Kết quả trên IEMOCAP, 10-fold, mỗi fold bỏ ra một người nói: khi alpha bằng 0, tức chỉ train cảm xúc, accuracy là 71.66%; alpha bằng 0.1 cho 78.15%, cao nhất; alpha bằng 1 thì WER còn giảm nhưng accuracy giảm nhẹ xuống 77.35%. Tức là học thêm ASR giúp nhận cảm xúc. Hạn chế của kiến trúc: hai task dùng chung một encoder nên phải đánh đổi, alpha từ 0.1 lên 1 thì WER giảm từ 0.1929 xuống 0.1877 nhưng WA giảm từ 78.15 xuống 77.35; và train cần transcript đúng cho CTC loss. Tác giả coi việc lúc test chỉ cần audio là ưu điểm. Về thí nghiệm: paper chỉ báo weighted accuracy, không báo UA; bảng so sánh với công trình trước trộn kết quả 5-fold và 10-fold, và tác giả lấy số cao hơn giữa UA và WA của các baseline, nên mức hơn khoảng 5% không so sánh công bằng hẳn. Hình 2 của paper cũng chỉ dùng một lần chạy. So với hệ của em: paper chia 10-fold theo người nói và báo WA, còn em chia 5-fold theo session và báo UA, nên 78.15 không đặt cạnh UA của em được; WER của head ASR là 0.1929, tức khoảng 19%, so với 9.56% của em."
+
+**Nguồn**: Interspeech 2021, pp. 4508-4512, doi 10.21437/Interspeech.2021-1852 (đã đọc PDF ISCA 2026-11-29). Section 3.1: wav2vec 2.0, FC 32 ký tự, sum pooling, FC; Figure 1: "The inference phase discards the orange path". Eq. 3: L = L_CE + αL_CTC. Section 4.1: 5531 câu, 4 lớp, 10-fold leave-one-speaker-out, weighted accuracy; "we list whichever is higher between UA and WA, for those baselines in Table 3". Section 4.2: wav2vec-2.0-base. Table 3: baseline 5-fold và 10-fold, ours 78.15%. Table 4: α và acc/wer. Figure 2: "using one run".
+
+---
+
+### Slide 10. Emotion Neural Transducer for Fine-Grained SER
+**Trên slide**
+- Title là tên paper, "Speech Emotion Recognition" viết gọn thành SER để vừa một dòng, in nghiêng; dòng teal dưới title: Shen et al. | ICASSP 2024
+- Trái: hình `fig_ent2024` (wav2vec 2.0 base đông cứng, weighted sum các layer → encoder LSTM 1 lớp; predictor LSTM 1 lớp nhận previous tokens, vẽ thành node Previous tokens nằm trên vòng từ output Transcript quay ngược về predictor; mean pool encoder và predictor → utterance classifier ra cảm xúc; cộng từng cặp frame t, token u thành tensor T × U × 640 → joint network ra transcript và emotion joint network ra emotion lattice, vẽ kèm tensor T frames × U tokens × emotions; ba loss chỉ dùng lúc train vẽ mờ)
+- Bảng IEMOCAP, 5-fold, one session left out: e2e-ASR, CTC 68.60 / – / 35.70; wav2vec 2.0 + co-attention 63.40 / – / 32.70; RNN-T, emotion tag 58.20 / – / 26.70; ENT 72.43 / 73.88 / 26.47 (tô đậm); FENT 71.84 / 72.37 / 25.99 (WA / UA / WER)
+- Limitations: FENT lowers WER but also lowers UA; ASR on frozen wav2vec 2.0 base: 26.47% WER; Baselines in the WER table report WA only
+
+**Lời nói**
+"Paper này cũng thuộc hướng 2, một model cho cả ASR và SER, nhưng dựa trên transducer thay vì CTC. Audio qua wav2vec 2.0 base đông cứng, lấy weighted sum các layer, rồi qua encoder LSTM một lớp. Predictor, cũng là LSTM một lớp, nhận các token model đã chép ra trước đó, nên trên hình có vòng từ Transcript quay về predictor; lúc train thì các token này lấy từ transcript đúng. Hai luồng được cộng ở mọi cặp frame t và token u: joint network sinh transcript như một transducer bình thường, còn emotion joint network sinh một lưới cảm xúc kích thước T nhân U, tức cảm xúc ở từng vị trí trong câu. Vì chỉ có nhãn cảm xúc cho cả câu, họ train lưới này bằng lattice max pooling: lấy điểm trong lưới có xác suất cao nhất cho nhãn đúng. Cảm xúc của cả câu thì lấy bằng mean pool encoder và predictor rồi qua một bộ phân loại. Trên IEMOCAP 5-fold, mỗi fold bỏ một session, ENT đạt WA 72.43, UA 73.88 và WER 26.47%. Biến thể FENT tách riêng predictor cho blank, WER giảm còn 25.99 nhưng UA cũng giảm còn 72.37, tác giả ghi là việc tách này làm SER theo câu giảm nhẹ. Đây chính là dòng ENT em so ở slide cuối. Hạn chế: cải thiện ASR thì SER lại giảm, như FENT; ASR dựa trên wav2vec 2.0 base đông cứng và LSTM một lớp nên WER còn 26.47%; và bảng so WER chỉ có WA cho các baseline, nên mức tăng UA họ ghi trong bài không kiểm được từ bảng. Paper cũng không ghi trọng số khi cộng ba loss."
+
+**Nguồn**: arXiv 2403.19224v1 (đã đọc HTML 2026-11-29), ICASSP 2024 pp. 10111-10115. Section 4.1: wav2vec 2.0 Base frozen, weighted sum theo SUPERB, encoder và predictor LSTM 1 lớp hidden 640, joint network = cộng rồi linear, leave-one-session-out 5-fold, WA/UA/WER trung bình 5 fold. Section 3.1: emotion joint network trên lưới T × U. Section 3.2 và Eq. 4: lattice max pooling; mean pooling encoder và predictor + cross entropy cho cảm xúc theo câu. Section 3.3: FENT tách predictor cho blank. Table 1: ENT 72.43 / 73.88, FENT 71.84 / 72.37. Table 2: e2e-ASR 68.60 / 35.70, wav2vec 2.0 + co-attention 63.40 / 32.70, RNN-T emotion tag 58.20 / 26.70, ENT 72.43 / 26.47, FENT 71.84 / 25.99 (không có cột UA). Section 4.2: FENT "degrades its utterance-level SER performance slightly". Paper không ghi trọng số loss.
+
+---
+
+### Slide 11. MF-AED-AEC: SER by Fusion, ASR Error Detection and Correction
+**Trên slide**
+- Trái: hình `fig_mf_aed_aec` (HuBERT base, Whisper medium.en → BERT base, cross-modal attention, MIR, AED và AEC mờ vì chỉ dùng lúc train)
+- Title là tên paper (rút gọn giống chip ở slide 7), in nghiêng; dòng teal dưới title: He et al. | ICASSP 2024
+- Bảng baseline UA ("Both" là HuBERT + BERT): HuBERT audio 69.8; BERT human text 67.7; BERT ASR text 66.4; Both human text 75.5; Both ASR text 75.2
+- Bảng ablation: MF-AED-AEC 79.3 (tô đậm); without AED 77.8; without AEC 78.2; without fusion 77.4
+- Limitations (của kiến trúc): Needs human transcripts to build error labels; AED, AEC dropped at test time: errors remain
+
+**Lời nói**
+"Paper thứ ba thuộc hướng 3, ASR trước rồi SER, giống hướng của em. Audio đi qua HuBERT base; Whisper medium.en chép lời, transcript đi qua BERT base. Hai nguồn trộn bằng cross-modal attention theo hai chiều, rồi qua khối MIR để lấy phần thông tin chung giữa giọng và chữ. Điểm mới là hai task phụ lúc train: AED gán cho mỗi token của transcript ASR nhãn giữ, xóa hay sửa, nhãn lấy bằng cách căn với transcript đúng; AEC sinh từ đúng cho các token cần sửa. Loss tổng là L_emo cộng 0.1 nhân 3 L_AED cộng L_AEC. Trên IEMOCAP 5-fold, mỗi fold bỏ một session, Whisper có WER 20.48%. Hệ đầy đủ đạt UA 79.3%, hơn ghép HuBERT với BERT trên transcript ASR 4.1 điểm, và hơn cả khi dùng transcript đúng, 75.5%. Bỏ AED còn 77.8, bỏ AEC còn 78.2, bỏ khối fusion còn 77.4. Hạn chế của kiến trúc: nhãn giữ, xóa, sửa của AED và AEC tạo bằng cách căn transcript ASR với transcript đúng, nên train cần transcript đúng; và lúc inference AED và AEC bị bỏ, nên transcript đưa vào vẫn là transcript sai, model chỉ học được cách chịu lỗi chứ không sửa lỗi. Về thí nghiệm, paper chỉ thử trên IEMOCAP với một ASR. So với hệ của em: đây là paper có cách đánh giá gần nhất, cùng 5-fold theo session và cùng UA; khác ở transcript, Whisper medium.en của họ có WER 20.48%, của em là 9.56%."
+
+**Nguồn**: arXiv 2401.13260v2 (đã đọc HTML 2026-11-29). Section 3.1: hubert-base-ls960, bert-base-uncased, cả hai finetune; γ = 3, β = 0.1. Section 3.3: whisper-medium.en, WER 20.48%. Section 2.7 và Eq. 17: Loss = Loss_emo + β(γLoss_d + Loss_e); "During the inference stage, the AED and AEC modules are excluded". Section 2.1, 2.3: nhãn từ human-annotated transcripts, căn LCS. Section 3.2: 5531 câu, 5-fold leave-one-session-out, UAR. Table 1: 69.8, 67.7, 66.4, 75.5, 75.2, 79.3. Table 2: 77.8, 78.2, 77.4. Paper gọi metric là UAR, cùng nghĩa với UA.
+---
+
+### Slide 12. Fusing ASR Outputs in Joint Training for SER
+**Trên slide**
+- Trái: hình `fig_li_bell_lai2022` (MFCC, hidden state lớp giữa của wav2vec2-base-960h, text ASR qua BERT, co-attention phân cấp, ASR loss mờ)
+- Title là tên paper, "Speech Emotion Recognition" viết gọn thành SER để vừa một dòng, in nghiêng; dòng teal dưới title: Li, Bell, Lai | ICASSP 2022
+- Bảng weighted accuracy, mỗi dòng là thứ ghép thêm vào MFCC, cột concatenation / co-attention: human transcript 63.5 / 64.9; ASR hidden state 58.7 / 59.1; ASR text 59.4 / 60.3; hidden state + text 62.2 / 62.9; hierarchical fusion 63.4
+- Limitations: Audio branch uses MFCC only; Word-level CTC decoder gives 32.7% WER; Reports WA only; does not say how folds are split
+
+**Lời nói**
+"Paper thứ tư cũng thuộc hướng 3, nhưng ASR và SER được train cùng nhau, loss là 0.2 nhân L_ASR cộng 0.8 nhân L_SER. ASR là wav2vec2-base-960h. Model lấy ba nguồn: MFCC cho âm học, hidden state lớp giữa của wav2vec 2.0, và transcript ASR đưa qua BERT. Mỗi nguồn qua hai lớp BiLSTM và self-attention, rồi trộn phân cấp bằng co-attention: MFCC với hidden state trước, sau đó với text. Trên IEMOCAP 5-fold, đo weighted accuracy: ghép MFCC với transcript đúng được 63.5% khi nối thẳng và 64.9% khi dùng co-attention; với transcript ASR, WER 32.7%, chỉ được 60.3%; dùng cả hidden state lẫn text với co-attention phân cấp được 63.4%, gần bằng dùng transcript đúng. Hạn chế của kiến trúc: nhánh âm học chỉ là MFCC, không dùng biểu diễn SSL; và text lấy từ decoder CTC mức từ nên WER cao, 32.7%; tác giả ghi hướng sau là thử decoder CTC mức ký tự hoặc hybrid để giảm vấn đề không khớp language model. Về thí nghiệm: chỉ báo weighted accuracy, chính tác giả nói kết quả không so trực tiếp được với công trình khác, và không tune tham số vì mục tiêu là phân tích vai trò của ASR. So với hệ của em: paper chỉ ghi 5-fold, không nói chia theo session hay ngẫu nhiên, báo WA thay vì UA, và transcript có WER 32.7% so với 9.56% của em."
+
+**Nguồn**: arXiv 2110.15684v2 (đã đọc PDF 2026-11-29). Section 3.1: wav2vec2-base-960h, 5500 câu, 4 lớp. Table 1: WER W2V2 theo cảm xúc, chung 32.7%. Section 4.1, 4.2: MFCC max pooling, BERT, 2 BiLSTM + self-attention, co-attention phân cấp. Eq. 5: L = λL_ASR + (1 − λ)L_SER, λ = 0.2. Section 4.3: 5-fold CV, WA. Table 3: 63.5/64.9, 58.7/59.1, 59.4/60.3, 62.2/62.9/63.4. Section 5: "results are not directly comparable", "we did not focus on fine-tuning the model and parameters". Section 4.1: "word-level Connectionist Temporal Classification (CTC) decoder". Section 6: thử "character-level or hybrid CTC decoders to solve the language model mismatch problem".
+
+---
+
+### Slide 13. SALMONN: Towards Generic Hearing Abilities for LLMs
+**Trên slide**
+- Trái: hình `fig_salmonn` (Whisper-Large-v2 encoder và BEATs, ghép theo frame, window-level Q-Former, Vicuna-13B với LoRA)
+- Title là tên paper (rút gọn giống chip ở slide 7), in nghiêng; dòng teal dưới title: Tang et al. | ICLR 2024
+- Bảng Table 3(a): emotion accuracy 0.63 / 0.69 / 0.81; WER LibriSpeech clean 2.1 / 2.1 / 2.2; other 4.9 / 4.9 / 5.1; GigaSpeech 9.1 / 10.0 / 9.2 (trước, sau activation tuning, model chuyên biệt)
+- Limitations: SER is one of 12 tasks, below the specialist model; LoRA may make the LLM forget some text knowledge; Tested on Session 5 only, with plain accuracy
+
+**Lời nói**
+"Paper cuối thuộc hướng 4, audio LLM. SALMONN đưa audio qua hai encoder đông cứng: encoder của Whisper-Large-v2 cho tiếng nói và BEATs cho âm thanh chung, ghép theo từng frame, rồi window-level Q-Former biến mỗi khoảng khoảng 0.33 giây thành một token cho Vicuna 13B. Chỉ Q-Former và LoRA được train, khoảng 33 triệu tham số. Train qua ba giai đoạn; nhận diện cảm xúc là một trong 12 task của giai đoạn instruction tuning, train trên IEMOCAP session 1 đến 4, test trên session 5. Giai đoạn cuối, activation tuning, để model làm được các task mới thay vì chỉ lặp lại các task đã học. Kết quả: accuracy cảm xúc từ 0.63 lên 0.69 sau activation tuning, vẫn thấp hơn model chuyên biệt của Wu và cộng sự năm 2021 là 0.81; WER LibriSpeech ngang Whisper-Large-v2. Hạn chế của kiến trúc: một model chung cho 12 task, cảm xúc chỉ là một task, nên accuracy cảm xúc kém model chuyên biệt; và chính tác giả ghi ở phụ lục rằng LoRA có thể làm LLM quên một phần kiến thức thông thường từ text. Về thí nghiệm: chỉ test trên session 5 và đo accuracy thường, nên không so được với UA 5-fold của em; paper cũng không báo WER trên IEMOCAP."
+
+**Nguồn**: arXiv 2310.13289v2 (đã đọc HTML 2026-11-29). Section 4.1: Whisper-Large-v2 encoder, BEATs, Q-Former N = 1, L = 17 (khoảng 0.33 giây), Vicuna 13B, LoRA rank 8, khoảng 33M tham số train. Table 1: ER dùng IEMOCAP Session 1-4. Table 2: ER test IEMOCAP Session 5, metric Accuracy, tham chiếu Wu et al. 2021; ASR tham chiếu Whisper-Large-v2. Table 3(a): ER 0.63 / 0.69 / 0.81; ASR (2.1, 4.9, 9.1) / (2.1, 4.9, 10.0) / (2.2, 5.1, 9.2). Appendix B: LoRA có thể làm LLM "forget" kiến thức text.
+
+---
+
+### Slide 14. Task definition
 **Trên slide**
 - Input: audio of one sentence
 - Output 1: transcript (ASR, WER, lower is better)
@@ -131,7 +224,7 @@ Chữ trên slide viết đơn giản: không viết tắt (finetune, without), 
 
 ---
 
-### Slide 9. Existing approaches and their limits
+### Slide 15. Existing approaches and their limits
 **Trên slide**
 - One model for both tasks: Cai et al. Interspeech 2021, Shen et al. (ENT) ICASSP 2024. Limitation: the two tasks compete inside one network, and it ends up favoring ASR.
 - ASR first, then emotion from the text: Li, Bell, Lai ICASSP 2022, He et al. (MF-AED-AEC) ICASSP 2024. Limitation: mistakes in the transcript lead to wrong emotions.
@@ -143,7 +236,7 @@ Chữ trên slide viết đơn giản: không viết tắt (finetune, without), 
 
 ---
 
-### Slide 10. System overview
+### Slide 16. System overview
 **Trên slide**
 - Hình tổng quan (fig_overview, SVG)
 
@@ -154,7 +247,7 @@ Chữ trên slide viết đơn giản: không viết tắt (finetune, without), 
 
 ---
 
-### Slide 11. System flow
+### Slide 17. System flow
 **Trên slide**
 - Hình luồng (fig_flow, SVG), chiếm cả slide
 
@@ -165,7 +258,7 @@ Chữ trên slide viết đơn giản: không viết tắt (finetune, without), 
 
 ---
 
-### Slide 12. Data and evaluation
+### Slide 18. Data and evaluation
 **Trên slide**
 - Bảng số câu theo session và lớp (5531 câu có nhãn trong 10039 câu)
 - 5 folds, each tests on one session; validation set = 10% of training sessions, used to choose the best epoch
@@ -177,7 +270,7 @@ Chữ trên slide viết đơn giản: không viết tắt (finetune, without), 
 
 ---
 
-### Slide 13. Choosing the ASR model
+### Slide 19. Choosing the ASR model
 **Trên slide**
 - Bảng WER trước và sau finetune của SenseVoice-Small (234M) và Whisper large-v3-turbo (809M)
 - Tag "chosen" ở dòng Whisper; pill: finetuning helps Whisper more (−3.63 vs −1.47)
@@ -190,7 +283,7 @@ Chữ trên slide viết đơn giản: không viết tắt (finetune, without), 
 
 ---
 
-### Slide 14. Choosing the audio encoder
+### Slide 20. Choosing the audio encoder
 **Trên slide**
 - Bảng WavLM-large và Whisper large-v3-turbo encoder trong hệ đầy đủ: UA, WA, weighted F1, change in UA, audio gate weight (0.28, 0.51); tag "chosen" ở Whisper
 
@@ -201,7 +294,7 @@ Chữ trên slide viết đơn giản: không viết tắt (finetune, without), 
 
 ---
 
-### Slide 15. Ablation study
+### Slide 21. Ablation study
 **Trên slide**
 - Bảng: Our system, Without audio, Without context, Without text; UA, WA, weighted F1, change in UA
 
@@ -212,7 +305,7 @@ Chữ trên slide viết đơn giản: không viết tắt (finetune, without), 
 
 ---
 
-### Slide 16. UA per test session
+### Slide 22. UA per test session
 **Trên slide**
 - Bảng UA theo session cho Our system, WavLM encoder, Without audio, Without context, Without text
 
@@ -223,7 +316,7 @@ Chữ trên slide viết đơn giản: không viết tắt (finetune, without), 
 
 ---
 
-### Slide 17. How ASR errors affect emotion
+### Slide 23. How ASR errors affect emotion
 **Trên slide**
 - Bảng hệ đầy đủ với ba nguồn transcript: ground truth (WER 0, UA 81.89), Whisper finetune (9.56, UA 81.17, −0.72), SenseVoice finetune (9.73, UA 81.29, −0.60)
 
@@ -234,7 +327,7 @@ Chữ trên slide viết đơn giản: không viết tắt (finetune, without), 
 
 ---
 
-### Slide 18. Recall of each class
+### Slide 24. Recall of each class
 **Trên slide**
 - Bảng recall theo lớp: Our system, Without audio, Without context, Without text
 - Gate weight on audio: our system 0.51, without context 0.71, WavLM encoder 0.28
@@ -246,7 +339,7 @@ Chữ trên slide viết đơn giản: không viết tắt (finetune, without), 
 
 ---
 
-### Slide 19. Comparison with published systems
+### Slide 25. Comparison with published systems
 **Trên slide**
 - Bảng các hệ đã công bố: loại hệ, có dùng transcript, audio, ngữ cảnh, WER, UA
 

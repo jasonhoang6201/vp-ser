@@ -19,6 +19,10 @@ nói tiếng Việt, chỉ giữ tiếng Anh khi tiếng Việt nghe gượng ho
 2026-11-07, khi học GMM, người dùng nói: "tôi không muốn gọi tên các khái niệm bằng những từ ẩn dụ, liên hệ,
 ví dụ như quả đồi, có thể gọi là vùng hay là từ nào đó chuyên ngành".
 
+2026-11-29, khi soạn kịch bản thuyết trình: thuật ngữ giữ tiếng Anh cho tự nhiên ("Bài toán chính là speech
+emotion recognition, gọi tắt là SER", không viết "bài toán nền là nhận diện cảm xúc"). Hành động của model khi
+ra output thì dùng "đoán" ("word mà ASR đoán sai", "đoán emotion"), không dùng "nhận sai", "nhận dạng", "predict".
+
 **How to apply:** mỗi câu trả lời, nếu người dùng dùng từ nôm thì thêm một dòng ngắn "Thuật ngữ:" sửa lại.
 Bản thân mình luôn gọi khái niệm bằng thuật ngữ: "Gaussian", "phân phối", "vùng mật độ cao", "cụm (cluster)",
 "harmonics", "spectral envelope"; không dùng "quả đồi", "quả chuông", "đám mây", "răng lược", "mái nhà" làm tên.

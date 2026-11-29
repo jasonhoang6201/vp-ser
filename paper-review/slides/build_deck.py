@@ -9,6 +9,8 @@ sys.path.insert(0, os.path.expanduser('~/.claude/skills/do-pptx/scripts'))
 from pptx_kit import *  # noqa: E402,F401,F403
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import paper_slides  # noqa: E402
 FIG = os.path.join(HERE, '..', 'figures')
 OUT = sys.argv[1]
 deck = Deck()
@@ -148,6 +150,9 @@ for k, (h, d) in enumerate(dirs):
     text(s, x + 0.3, y + 1.1, 5.3, 0.95, d, size=17, color=DK)
 notes(s)
 
+# 8-12. One slide per paper on the previous slide
+paper_slides.add(deck, notes)
+
 # 8. Task
 s = deck.slide(P1, 'Task definition')
 card(s, 0.667, 2.2, 3.4, 4.2)
@@ -196,7 +201,7 @@ notes(s)
 # The figure is taller than wide, so it fills the body height and sits in the middle.
 s = deck.slide(P2, 'System flow')
 fh = 5.1
-fw = fh * 796.08 / 675.12
+fw = fh * 1136 / 967
 pic_svg(s, *fig('fig_flow'), (13.333 - fw) / 2, 1.75, h=fh)
 notes(s)
 

@@ -1,0 +1,64 @@
+{
+  "name": "sensevoice_small_zeroshot_f3",
+  "dataset": "iemocap",
+  "split": "test",
+  "notes": "SenseVoice-Small, no training, ban_emo_unk=True",
+  "asr": {
+    "wer": 0.12203232541953445,
+    "n_utts": 1147,
+    "n_ref_words": 12931,
+    "n_empty_ref_skipped": 4,
+    "wer_by_emotion": {
+      "anger": 0.09873417721518987,
+      "joy": 0.1386496248958044,
+      "neutral": 0.14762684124386252,
+      "sadness": 0.1013795316008983
+    }
+  },
+  "ser": {
+    "wa": 0.6602953953084274,
+    "ua": 0.6461672804654363,
+    "macro_f1": 0.6562764133339205,
+    "weighted_f1": 0.6589914526367241,
+    "recall_by_emotion": {
+      "neutral": 0.78125,
+      "joy": 0.4825174825174825,
+      "anger": 0.475,
+      "sadness": 0.8459016393442623
+    },
+    "n": 1151,
+    "n_invalid_pred": 22,
+    "labels": [
+      "neutral",
+      "joy",
+      "anger",
+      "sadness"
+    ],
+    "confusion": [
+      [
+        250,
+        14,
+        4,
+        51
+      ],
+      [
+        70,
+        138,
+        7,
+        61
+      ],
+      [
+        76,
+        16,
+        114,
+        24
+      ],
+      [
+        42,
+        4,
+        0,
+        258
+      ]
+    ]
+  }
+}

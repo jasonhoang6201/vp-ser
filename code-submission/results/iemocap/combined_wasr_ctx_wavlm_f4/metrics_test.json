@@ -1,0 +1,78 @@
+{
+  "name": "combined_wasr_ctx_wavlm_f4",
+  "dataset": "iemocap",
+  "split": "test",
+  "notes": "Whisper-turbo-FT ASR; roberta-large fine-tuned (5 ep, lr 1e-05) on asr text; ctx 3; audio wavlm; seed 42",
+  "asr": {
+    "wer": 0.0471616408156838,
+    "n_utts": 1026,
+    "n_ref_words": 12701,
+    "n_empty_ref_skipped": 5,
+    "wer_by_emotion": {
+      "anger": 0.024175824175824177,
+      "joy": 0.05876235049401976,
+      "neutral": 0.07952815829528158,
+      "sadness": 0.03048780487804878
+    }
+  },
+  "ser": {
+    "wa": 0.7827352085354026,
+    "ua": 0.7896095473967807,
+    "macro_f1": 0.7730071151725113,
+    "weighted_f1": 0.7706261638085615,
+    "recall_by_emotion": {
+      "neutral": 0.45348837209302323,
+      "joy": 0.9207920792079208,
+      "anger": 0.8470948012232415,
+      "sadness": 0.9370629370629371
+    },
+    "n": 1031,
+    "n_invalid_pred": 0,
+    "labels": [
+      "neutral",
+      "joy",
+      "anger",
+      "sadness"
+    ],
+    "confusion": [
+      [
+        117,
+        90,
+        35,
+        16
+      ],
+      [
+        12,
+        279,
+        6,
+        6
+      ],
+      [
+        33,
+        6,
+        277,
+        11
+      ],
+      [
+        7,
+        2,
+        0,
+        134
+      ]
+    ]
+  },
+  "seed": 42,
+  "best_epoch": 2,
+  "dev_ua": 0.8340202003147651,
+  "gate": [
+    0.7421563267707825,
+    0.25784364342689514
+  ],
+  "config": {
+    "train": "asr",
+    "eval": "asr",
+    "ctx": 3,
+    "audio": true,
+    "text": true
+  }
+}

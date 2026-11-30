@@ -176,7 +176,7 @@ fams = [
     ('One model for both tasks',
      [('Two-stage Finetuning of Wav2vec 2.0 for SER with ASR and Gender Pretraining', 'Gao et al.  |  Interspeech 2023'),
       ('Emotion Neural Transducer for Fine-Grained Speech Emotion Recognition', 'Shen et al.  |  ICASSP 2024')],
-     'the two tasks compete inside one network, and it ends up favoring ASR'),
+     'the two tasks share one network and can trade off against each other'),
     ('ASR first, then emotion from the text',
      [('Speech Emotion Recognition with ASR Transcripts', 'Li et al.  |  SLT 2024'),
       ('MF-AED-AEC: SER by Multimodal Fusion, ASR Error Detection and Correction', 'He et al.  |  ICASSP 2024')],

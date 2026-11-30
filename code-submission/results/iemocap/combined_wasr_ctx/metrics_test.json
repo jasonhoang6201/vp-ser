@@ -1,0 +1,75 @@
+{
+  "name": "combined_wasr_ctx",
+  "dataset": "iemocap",
+  "split": "test",
+  "notes": "Whisper-turbo-FT ASR; roberta-large fine-tuned (5 ep, lr 1e-05) on asr text; ctx 3; audio none; seed 42",
+  "asr": {
+    "wer": 0.07692800409941071,
+    "n_utts": 1222,
+    "n_ref_words": 15612,
+    "n_empty_ref_skipped": 19,
+    "wer_by_emotion": {
+      "anger": 0.06009117281392457,
+      "joy": 0.09369024856596558,
+      "neutral": 0.06434699714013346,
+      "sadness": 0.076
+    }
+  },
+  "ser": {
+    "wa": 0.7953263497179693,
+    "ua": 0.7999965250523287,
+    "macro_f1": 0.790985377780997,
+    "weighted_f1": 0.7968313402727079,
+    "recall_by_emotion": {
+      "neutral": 0.7473958333333334,
+      "joy": 0.8076923076923077,
+      "anger": 0.8,
+      "sadness": 0.8448979591836735
+    },
+    "n": 1241,
+    "n_invalid_pred": 0,
+    "labels": [
+      "neutral",
+      "joy",
+      "anger",
+      "sadness"
+    ],
+    "confusion": [
+      [
+        287,
+        34,
+        35,
+        28
+      ],
+      [
+        62,
+        357,
+        4,
+        19
+      ],
+      [
+        20,
+        0,
+        136,
+        14
+      ],
+      [
+        25,
+        2,
+        11,
+        207
+      ]
+    ]
+  },
+  "seed": 42,
+  "best_epoch": 4,
+  "dev_ua": 0.8189353697027741,
+  "gate": null,
+  "config": {
+    "train": "asr",
+    "eval": "asr",
+    "ctx": 3,
+    "audio": false,
+    "text": true
+  }
+}

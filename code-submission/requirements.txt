@@ -1,0 +1,15 @@
+# The experiments ran on Google Colab (GPU L4) with its preinstalled torch, numpy, pandas and scikit-learn,
+# plus `pip install -U` of the packages below at run time; versions were not pinned.
+torch
+numpy
+pandas
+scikit-learn
+soundfile
+transformers
+huggingface_hub
+safetensors
+whisper-normalizer
+# 01_asr_sensevoice.py, 02_transcribe_sensevoice.py
+funasr
+# 06_demo.py
+librosa

@@ -1,0 +1,63 @@
+{
+  "name": "combined_gt_ctx",
+  "dataset": "iemocap",
+  "split": "test",
+  "notes": "SenseVoice-FT ASR; roberta-large fine-tuned (5 ep, lr 1e-05) on gt text; ctx 3; audio none; seed 42; GROUND-TRUTH text (upper bound)",
+  "ser": {
+    "wa": 0.8058017727639001,
+    "ua": 0.8088524592529319,
+    "macro_f1": 0.8024207302110474,
+    "weighted_f1": 0.8070351984253569,
+    "recall_by_emotion": {
+      "neutral": 0.765625,
+      "joy": 0.8190045248868778,
+      "anger": 0.8058823529411765,
+      "sadness": 0.8448979591836735
+    },
+    "n": 1241,
+    "n_invalid_pred": 0,
+    "labels": [
+      "neutral",
+      "joy",
+      "anger",
+      "sadness"
+    ],
+    "confusion": [
+      [
+        294,
+        36,
+        32,
+        22
+      ],
+      [
+        62,
+        362,
+        5,
+        13
+      ],
+      [
+        17,
+        1,
+        137,
+        15
+      ],
+      [
+        26,
+        3,
+        9,
+        207
+      ]
+    ]
+  },
+  "seed": 42,
+  "best_epoch": 4,
+  "dev_ua": 0.8197684374364906,
+  "gate": null,
+  "config": {
+    "train": "gt",
+    "eval": "gt",
+    "ctx": 3,
+    "audio": false,
+    "text": true
+  }
+}

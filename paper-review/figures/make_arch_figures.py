@@ -60,7 +60,7 @@ def flow():
     ds.op_label(g, 180, 344, "context + current turn")
     rob = ds.box(g, 60, 380, 220, 50, "RoBERTa-large", "pre", "flame")
     ds.tensor(g, 310, 377, 1, 4, "", "h<sub>text</sub>: 1024 dims", kind="pooled")
-    ds.op_label(g, 310, 442, "[CLS] token")
+    ds.op_label(g, 310, 442, "&lt;s&gt; token")
 
     wsp = ds.box(g, 700, 150, 220, 50, "Whisper turbo encoder", "pre", "lock")
     # One T x 1280 grid per layer: offset copies behind the front grid show the 33-layer depth.

@@ -150,7 +150,7 @@ Kết quả trên IEMOCAP, 5 fold, đo WA. Chỉ dùng acoustic feature được
 
 Tác giả rút ra ba ý: co-attention tốt hơn concatenation ở mọi cấu hình; text output của ASR tốt hơn hidden state; và hierarchical fusion cả hai nguồn giúp giảm tác hại của lỗi ASR, đây là component quan trọng nhất trong đề xuất của họ.
 
-Limitation: acoustic branch chỉ là MFCC, không dùng self-supervised representation. Text lấy từ word-level CTC decoder nên WER cao, 32.7%. Và paper chỉ báo WA, không nói fold chia theo session hay random.
+Acoustic branch chỉ là MFCC, nhưng đây là lựa chọn có chủ ý: tác giả không tune để đạt SOTA mà muốn so vai trò của output ASR. Limitation: text lấy từ word-level CTC decoder nên WER cao, 32.7%. Và paper chỉ báo WA, không nói fold chia theo session hay random.
 
 ## Slide 13. SALMONN
 
@@ -182,7 +182,7 @@ Em chọn UA vì IEMOCAP bị class imbalance: neutral và happy nhiều sample 
 
 Từ các paper vừa rồi, có hai hướng chính cho bài toán này.
 
-Hướng thứ nhất là một joint model cho cả hai task, như Cai và cộng sự hay ENT. Vấn đề là hai task tranh nhau trong cùng một network: Gao và cộng sự ở Interspeech 2023 chỉ ra gradient của hai task thường conflict, và shared network có xu hướng nghiêng về ASR. Hai paper vừa xem cũng cho thấy điều này: ở Cai, alpha lớn hơn thì WER giảm nhưng WA cũng giảm; ở ENT, FENT cải thiện WER nhưng UA giảm.
+Hướng thứ nhất là một joint model cho cả hai task, như Cai và cộng sự hay ENT. Vấn đề là hai task dùng chung một network nên có thể đánh đổi nhau. Hai paper vừa xem cho thấy điều này: ở Cai, tăng alpha quá 0.1 thì WER giảm thêm nhưng WA giảm; ở ENT, FENT cải thiện WER nhưng UA giảm. Gao và cộng sự ở Interspeech 2023 lập luận rằng gradient của hai task có thể conflict, nhưng họ không đo trực tiếp.
 
 Hướng thứ hai là cascade, chạy ASR trước rồi đoán emotion từ transcript, như Li, Bell, Lai hay MF-AED-AEC. Vấn đề là error propagation: lỗi của ASR truyền sang SER, và Li và cộng sự ở SLT 2024 cho thấy mức ảnh hưởng tùy vào WER. Các paper hướng này dùng ASR có WER khá cao, từ 20% đến 33%, nên khó tách được bao nhiêu điểm mất là do lỗi ASR.
 

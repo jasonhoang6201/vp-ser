@@ -1,0 +1,64 @@
+{
+  "name": "sensevoice_small_finetune_f3",
+  "dataset": "iemocap",
+  "split": "test",
+  "notes": "SenseVoice-Small fine-tuned 10 ep, lr 0.0002, seed 42, ckpt model.pt",
+  "asr": {
+    "wer": 0.10617894981053283,
+    "n_utts": 1147,
+    "n_ref_words": 12931,
+    "n_empty_ref_skipped": 4,
+    "wer_by_emotion": {
+      "anger": 0.08955696202531646,
+      "joy": 0.1297582661850514,
+      "neutral": 0.12307692307692308,
+      "sadness": 0.0792428617260186
+    }
+  },
+  "ser": {
+    "wa": 0.6915725456125109,
+    "ua": 0.6945839722094845,
+    "macro_f1": 0.6888235057507344,
+    "weighted_f1": 0.6851468118822924,
+    "recall_by_emotion": {
+      "neutral": 0.559375,
+      "joy": 0.5664335664335665,
+      "anger": 0.7541666666666667,
+      "sadness": 0.898360655737705
+    },
+    "n": 1151,
+    "n_invalid_pred": 0,
+    "labels": [
+      "neutral",
+      "joy",
+      "anger",
+      "sadness"
+    ],
+    "confusion": [
+      [
+        179,
+        38,
+        30,
+        73
+      ],
+      [
+        34,
+        162,
+        25,
+        65
+      ],
+      [
+        25,
+        17,
+        181,
+        17
+      ],
+      [
+        17,
+        11,
+        3,
+        274
+      ]
+    ]
+  }
+}

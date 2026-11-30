@@ -1,79 +1,112 @@
-# Emotion-Aware Speech Recognition on IEMOCAP: code
+# Emotion-aware speech recognition on IEMOCAP: code
 
-Code behind every number in the report: IEMOCAP, 4 classes, leave-one-session-out over 5 folds, seed 42.
+Code for the final project of the Voice Processing course: ASR (SenseVoice-Small, Whisper large-v3-turbo) and
+speech emotion recognition (SER) on IEMOCAP, 4 classes, leave-one-session-out over 5 folds. The experiments ran on
+Google Colab with an L4 GPU.
 
 ## Files
 
-| Path | Role |
+| File | Purpose |
 |---|---|
-| `eaasr/common.py` | splits, WER (Whisper English normalizer), UA/WA/F1, result storage |
-| `00_prep_iemocap.py` | builds the manifest and the 16 kHz wav tar from the official IEMOCAP release (CPU, stdlib only) |
-| `01_asr_sensevoice.py` | SenseVoice-Small zero-shot and fine-tune, WER |
-| `02_transcribe_sensevoice.py` | SenseVoice-FT transcripts for every turn (reads the checkpoint of `01`) |
-| `03_asr_whisper.py` | Whisper large-v3-turbo zero-shot and fine-tune, WER; Whisper-FT transcripts for every turn |
-| `04_ser_combined.py` | proposed system (RoBERTa + dialogue context + audio encoder, gated fusion) and ablation |
-| `05_compare_results.py` | rebuilds every result table of the report from `results/` |
-| `06_demo.py`, `demo/clips/` | trained system (fold S5) on 6 clips from outside IEMOCAP |
-| `results/iemocap/<system>[_f<k>]/metrics_test.json` | per-fold test metrics; no suffix is test session 5, `_f1`..`_f4` are sessions 1..4 |
-| `results/summary.md` | the report tables, output of `05_compare_results.py` |
+| `00_prep_iemocap.py` | Converts the official IEMOCAP release into the manifest and wav tar used by every other script. |
+| `01_asr_sensevoice.py` | SenseVoice-Small: scores the original model, fine-tunes it on IEMOCAP, scores it again (WER). |
+| `02_transcribe_sensevoice.py` | Transcribes every IEMOCAP turn with the fine-tuned SenseVoice from `01`. |
+| `03_asr_whisper.py` | Whisper large-v3-turbo: scores the original model, fine-tunes it, scores it again, then transcribes every turn. |
+| `04_ser_combined.py` | SER system (RoBERTa on the transcript + previous dialogue turns, frozen audio encoder, gated fusion) and its ablations. |
+| `05_compare_results.py` | Averages the 5 folds and writes the result tables of the report. |
+| `06_demo.py` | Runs the trained system on the clips in `demo/clips/`, which are not from IEMOCAP. |
+| `eaasr/common.py` | Shared code: paths, loading data, train/dev/test split, WER, UA/WA/F1, writing results. |
+| `run_colab.ipynb` | Runs `01` to `06` for one fold on Colab. |
+| `requirements.txt` | Python packages. |
+| `results/` | The `metrics_test.json` of each run used in the report, and `summary.md` from `05`. |
+| `demo/clips/` | 6 wav clips and `clips.csv` (file, label, source corpus). |
 
-IEMOCAP may not be redistributed, so the data, transcripts and per-utterance predictions are not included.
+## Preparation
 
-## Setup
+1. **IEMOCAP.** Get `IEMOCAP_full_release` from USC (license required). The data cannot be redistributed, so this
+   folder contains no audio, transcripts or weights.
+2. **Packages.** `pip install -r requirements.txt`. The GPU scripts need a CUDA GPU; an L4 (24 GB) was used.
+3. **Data files.** Run `00` once (CPU, Python standard library only):
 
-GPU scripts ran on Google Colab with an L4 GPU. Paths come from two environment variables:
+   ```bash
+   python 00_prep_iemocap.py /path/to/IEMOCAP_full_release /path/to/out
+   ```
 
-- `EAASR_DRIVE` (default `/content/drive/MyDrive/vp-ck`): holds `data/`, and receives `results/`, `checkpoints/`, `cache/`
-- `EAASR_LOCAL` (default `/content/eaasr_data`): local disk where the wav tar is extracted
+   Then copy `iemocap_manifest.csv` and `iemocap_16k.tar` from `/path/to/out` into `$EAASR_DRIVE/data/`.
+4. **Paths.** The scripts read three environment variables. The defaults are for Colab with Google Drive mounted:
+
+   | Variable | Default | Used for |
+   |---|---|---|
+   | `EAASR_DRIVE` | `/content/drive/MyDrive/vp-ck` | input `data/`; outputs `results/`, `checkpoints/`, `cache/` |
+   | `EAASR_LOCAL` | `/content/eaasr_data` | local disk where the wav tar is extracted on first use |
+   | `EAASR_WORK` | `/content` | SenseVoice repo clone and temporary fine-tuning files (`01`, `02`) |
+
+5. **Hugging Face login** (`hf auth login`), only for `06` (read access to the private weight repo) and for
+   `--push-hub` (write access).
+
+## How to run
+
+On Colab: put this folder on Drive, open `run_colab.ipynb`, set `TEST_SESSION` and `CODE_DIR`, and run all cells.
+
+From a shell, one fold at a time (`--test-session` 1 to 5 picks the test session):
 
 ```bash
-pip install -r requirements.txt
-python 00_prep_iemocap.py /path/to/IEMOCAP_full_release /path/to/out
+python 01_asr_sensevoice.py --test-session 5
+python 02_transcribe_sensevoice.py --test-session 5
+python 03_asr_whisper.py --test-session 5
+python 04_ser_combined.py --test-session 5
+python 04_ser_combined.py --test-session 5 --audio wavlm --runs asr_ctx_audio
+python 04_ser_combined.py --test-session 5 --asr sensevoice --runs asr_ctx_audio
 ```
 
-Copy `iemocap_manifest.csv` and `iemocap_16k.tar` from `/path/to/out` to `$EAASR_DRIVE/data/`.
+Repeat for sessions 1 to 4, then copy `$EAASR_DRIVE/results/iemocap/` into `results/iemocap/` and run:
 
-## Running one fold
+```bash
+python 05_compare_results.py
+python 06_demo.py
+```
 
-Each GPU script runs one fold, chosen by `--test-session` (5, 1, 2, 3, 4). Hyperparameters default to the values
-used in the report. Order for each fold:
+Default arguments are the settings used in the report. Run `python <script> -h` for the full list.
 
-| Command | Results | Report |
+## Inputs and outputs of each script
+
+Paths in this table are under `$EAASR_DRIVE`. `<fold>` is empty for test session 5 and `_f1` to `_f4` for
+sessions 1 to 4.
+
+| Script | Needs | Writes |
 |---|---|---|
-| `python 01_asr_sensevoice.py --test-session K` | `sensevoice_small_zeroshot`, `sensevoice_small_finetune` | ASR WER table |
-| `python 02_transcribe_sensevoice.py --test-session K` | `cache/iemocap/asr_sensevoice_ft.csv` | |
-| `python 03_asr_whisper.py --test-session K` | `whisper_turbo_zeroshot`, `whisper_turbo_finetune` | ASR WER table |
-| `python 04_ser_combined.py --test-session K` | `combined_wasr_ctx_whisper_turbo` | proposed system |
-| | `combined_wasr_ctx` | without audio |
-| | `combined_wasr_whisper_turbo` | without context |
-| | `combined_whisper_turbo_only` | without text |
-| | `combined_gt_ctx_whisper_turbo` | ground-truth text, full system |
-| | `combined_gt_ctx` | ground-truth text, no audio |
-| `python 04_ser_combined.py --test-session K --audio wavlm --runs asr_ctx_audio` | `combined_wasr_ctx_wavlm` | audio encoder table |
-| `python 04_ser_combined.py --test-session K --asr sensevoice --runs asr_ctx_audio` | `combined_asr_ctx_whisper_turbo` | transcript source table |
+| `00` | `IEMOCAP_full_release/` | `iemocap_manifest.csv` (one row per turn: id, session, speaker, text, emotion, duration, dialogue, start/end time), `iemocap_16k.tar` |
+| `01` | `data/` | `results/iemocap/sensevoice_small_zeroshot<fold>/`, `sensevoice_small_finetune<fold>/`; `checkpoints/sensevoice_iemocap<fold>/model.pt` |
+| `02` | `data/`, checkpoint from `01` | `cache/iemocap/asr_sensevoice_ft<fold>.csv` (id, split, transcript) |
+| `03` | `data/` | `results/iemocap/whisper_turbo_zeroshot<fold>/`, `whisper_turbo_finetune<fold>/`; `checkpoints/whisper_turbo_iemocap<fold>/`; `cache/iemocap/asr_whisper_ft<fold>.csv` |
+| `04` | `data/`, transcripts from `03` (or `02` with `--asr sensevoice`) | `results/iemocap/combined_<config><fold>/`; `checkpoints/ser_<config><fold>/` (full system only); `cache/iemocap/combined/` (dev/test probabilities); audio encoder features in `cache/iemocap/*_layers.npz`, computed on the first run and reused |
+| `05` | `results/iemocap/` in this folder | `results/summary.md` |
+| `06` | Hugging Face repo `master-122025/eaasr-iemocap` (fold 5 weights), `demo/clips/` | printed tables only |
 
-Approximate time per fold on an L4: `01` 40 min, `02` 12 min, `03` 80 min, `04` 10-15 min per configuration.
+Each result folder holds `metrics_test.json` (WER and/or UA, WA, F1, recall per class, confusion matrix) and
+`predictions_test.csv` (per-utterance output; not included here because of the IEMOCAP license).
 
-To publish the trained weights used by `06_demo.py`, add `--push-hub <REPO_ID>` to steps `03` and `04` (default
-command of `04` only). After `hf auth login` with a write token, they upload to a private repo under
-`fold_s<k>/asr` and `fold_s<k>/ser`. Leave the flag out when re-running the experiments.
+Result folder names of `04` and what they are:
 
-After all 5 folds, copy `$EAASR_DRIVE/results/iemocap/` into `results/iemocap/` and run
-`python3 05_compare_results.py`: `results/summary.md` holds the report numbers (mean over 5 folds).
+| `<config>` | Text | Context | Audio |
+|---|---|---|---|
+| `wasr_ctx_whisper_turbo` | Whisper-FT transcript | 3 previous turns | Whisper encoder |
+| `wasr_ctx` | Whisper-FT transcript | 3 previous turns | none |
+| `wasr_whisper_turbo` | Whisper-FT transcript | none | Whisper encoder |
+| `whisper_turbo_only` | none | none | Whisper encoder |
+| `gt_ctx_whisper_turbo` | human transcript | 3 previous turns | Whisper encoder |
+| `gt_ctx` | human transcript | 3 previous turns | none |
+| `wasr_ctx_wavlm` | Whisper-FT transcript | 3 previous turns | WavLM-large (`--audio wavlm`) |
+| `asr_ctx_whisper_turbo` | SenseVoice-FT transcript (`--asr sensevoice`) | 3 previous turns | Whisper encoder |
 
-## Evaluation protocol (`eaasr/common.py`)
+## Uploading weights
 
-- 4 classes: neutral, happy (merged with excited), angry, sad; 5531 labeled utterances out of 10039 turns.
-- Test is one session; dev is a random 10% (seed 42) of the other four. Each ASR model is fine-tuned again for
-  every fold, so test transcripts never come from a model that heard that session.
-- Epochs are picked on dev (dev WER for ASR, dev UA for SER), never on test.
-- WER: reference and hypothesis both go through the Whisper English normalizer. SER: UA (main), WA, macro-F1,
-  weighted-F1.
-- Dialogue context uses every turn of the dialogue in time order, labeled or not.
+`06` loads the weights from Hugging Face. To upload them after training, add `--push-hub <REPO_ID>` to `03` and to
+the default `04` command. They go to `<REPO_ID>/fold_s<k>/asr` and `fold_s<k>/ser`. The repo is created as private,
+and the scripts refuse to upload to a public one.
 
-## Demo
+## Demo clips
 
-`06_demo.py` loads the fold-S5 weights (Whisper-FT ASR and the full SER system) from the private Hugging Face repo
-filled by `--push-hub`, and needs read access to it (`hf auth login`). Clips in `demo/clips/` come from Expresso (`ex01_happy_00049`,
-`ex01_sad_00049`, resampled to 16 kHz) and CREMA-D (`1041_IWW_ANG_XX`, `1066_TSI_NEU_XX`, `1089_MTI_SAD_XX`,
-`1074_TAI_HAP_XX`); `clips.csv` lists file, gold label and source.
+`demo/clips/clips.csv` lists the source of each clip: Expresso `ex01_happy_00049` and `ex01_sad_00049` (the same
+sentence read happy and sad, resampled to 16 kHz), and CREMA-D `1041_IWW_ANG_XX`, `1066_TSI_NEU_XX`,
+`1089_MTI_SAD_XX`, `1074_TAI_HAP_XX`.
